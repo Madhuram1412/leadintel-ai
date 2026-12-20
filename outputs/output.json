@@ -1,0 +1,379 @@
+{
+  "generated_at": "2026-12-20T09:17:12.765375+00:00",
+  "application": "LeadIntel AI",
+  "total_companies": 3,
+  "metadata": {
+    "run_id": "run_20261220_091527_84a34c",
+    "started_at": "2026-12-20T09:15:27.358406+00:00",
+    "completed_at": "2026-12-20T09:17:12.763679+00:00",
+    "domains_requested": [
+      "postman.com",
+      "supabase.com",
+      "vapi.ai"
+    ],
+    "total_domains": 3,
+    "succeeded": 3,
+    "partial": 0,
+    "blocked": 0,
+    "failed": 0,
+    "extraction_mode": "extractive_fallback",
+    "model_used": "extractive_fallback",
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_tokens": 0,
+    "total_cost_usd": 0.0,
+    "duration_seconds": 105.41,
+    "output_json_path": "C:\\Users\\HELLO\\Downloads\\LeadIntel AI\\outputs\\output.json",
+    "output_csv_path": "C:\\Users\\HELLO\\Downloads\\LeadIntel AI\\outputs\\output.csv"
+  },
+  "companies": [
+    {
+      "domain": "postman.com",
+      "website_url": "https://postman.com",
+      "status": "success",
+      "extraction_mode": "extractive_fallback",
+      "company_name": "Postman",
+      "industry": "API Development & Developer Tools",
+      "company_overview": "Postman is a collaboration platform for API development. Postman's features simplify each step of building an API and streamline collaboration so you can create better APIs—faster. Main site navigation for Postman, the API platform for building, testing, and collaborating on APIs. Move from development to production faster, with higher accuracy and fewer tokens. Context, simulation, and verification for every agent.",
+      "products_and_services": [
+        "Equip your agents with pre-built skills",
+        "api-discovery",
+        "api-testing",
+        "api-mocking",
+        "api-monitoring",
+        "ci-integration",
+        "performance-testing",
+        "Stop guessing what your APIs do"
+      ],
+      "target_audience": [
+        "Developers & Software Engineers",
+        "Startups & Fast-Growing Teams",
+        "Enterprise Organizations",
+        "QA & API Testing Teams"
+      ],
+      "ideal_customer_profile": "Organizations and teams seeking solutions in API Development & Developer Tools, primarily serving Developers & Software Engineers, Startups & Fast-Growing Teams, Enterprise Organizations. Supports both self-serve adoption and enterprise-grade deployments.",
+      "public_emails": [
+        "help@postman.com",
+        "info-jp@postman.com",
+        "info@postman.com"
+      ],
+      "leadership": [
+        {
+          "name": "Abhinav Asthana",
+          "title": "Founder",
+          "linkedin_url": null,
+          "source_url": "https://www.postman.com/"
+        },
+        {
+          "name": "Ankit Sobti",
+          "title": "Founder",
+          "linkedin_url": null,
+          "source_url": "https://www.postman.com/"
+        },
+        {
+          "name": "Abhijit Kane",
+          "title": "Founder",
+          "linkedin_url": null,
+          "source_url": "https://www.postman.com/"
+        }
+      ],
+      "linkedin_urls": [
+        "https://www.linkedin.com/company/postman-platform"
+      ],
+      "confidence_score": 0.933,
+      "confidence_breakdown": {
+        "crawl_coverage": 1.0,
+        "core_profile_completeness": 1.0,
+        "contact_verification": 1.0,
+        "leadership_verification": 0.85,
+        "extraction_method_factor": 0.65,
+        "overall": 0.933
+      },
+      "data_gaps": [
+        "llm_enrichment (OPENAI_API_KEY not configured; grounded extractive mode used)"
+      ],
+      "source_references": [
+        {
+          "url": "https://www.postman.com/",
+          "page_type": "home",
+          "title": "API engineering for your agents",
+          "http_status": 200,
+          "render_engine": "playwright:chrome",
+          "char_count": 2544,
+          "tokens_estimate": 540
+        },
+        {
+          "url": "https://www.postman.com/company/about-postman/",
+          "page_type": "about",
+          "title": "About Postman",
+          "http_status": 200,
+          "render_engine": "playwright:chrome",
+          "char_count": 3907,
+          "tokens_estimate": 885
+        },
+        {
+          "url": "https://www.postman.com/pricing/",
+          "page_type": "pricing",
+          "title": "Plans & Pricing | Postman API Platform",
+          "http_status": 200,
+          "render_engine": "playwright:chrome",
+          "char_count": 5976,
+          "tokens_estimate": 1425
+        },
+        {
+          "url": "https://www.postman.com/company/contact-sales/",
+          "page_type": "company",
+          "title": "Contact Our Sales Team & Get Started | Postman",
+          "http_status": 200,
+          "render_engine": "playwright:chrome",
+          "char_count": 551,
+          "tokens_estimate": 120
+        },
+        {
+          "url": "https://www.postman.com/company/contact-us/",
+          "page_type": "company",
+          "title": "Contact Us | Postman",
+          "http_status": 200,
+          "render_engine": "playwright:chrome",
+          "char_count": 1185,
+          "tokens_estimate": 329
+        }
+      ],
+      "discovered_pages_count": 9,
+      "pages_crawled_count": 5,
+      "robots_status": "parsed",
+      "bot_blocked": false,
+      "warnings": [],
+      "error_message": null,
+      "token_usage": {
+        "model": "extractive_fallback",
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "raw_tokens_before_cleaning": 660979,
+        "tokens_after_cleaning": 3311,
+        "estimated_cost_usd": 0.0
+      },
+      "duration_seconds": 42.35,
+      "extracted_at": "2026-12-20T09:16:09.715156+00:00"
+    },
+    {
+      "domain": "supabase.com",
+      "website_url": "https://supabase.com",
+      "status": "success",
+      "extraction_mode": "extractive_fallback",
+      "company_name": "Supabase",
+      "industry": "Developer Infrastructure & Cloud Database (BaaS)",
+      "company_overview": "Build production-grade applications with a Postgres database, Authentication, instant APIs, Realtime, Functions, Storage and Vector embeddings. Start for free. Supabase is the community that builds the infrastructure for your applications. Build using Supabase for any size project—from a new startup to even large growing companies Explore Supabase fees and pricing information. Find our competitive pricing Plans, with no hidden pricing. We have a generous Free Plan for those getting started, and Pay As You Go for those scaling up. Projects on paid plans aren't paused for inactivity.",
+      "products_and_services": [
+        "Postgres Database",
+        "Authentication",
+        "Edge Functions",
+        "Storage",
+        "Realtime",
+        "Vector",
+        "Data APIs",
+        "Use Supabase with React"
+      ],
+      "target_audience": [
+        "Developers & Software Engineers",
+        "Startups & Fast-Growing Teams",
+        "Enterprise Organizations",
+        "Data & Backend Teams"
+      ],
+      "ideal_customer_profile": "Organizations and teams seeking solutions in Developer Infrastructure & Cloud Database (BaaS), primarily serving Developers & Software Engineers, Startups & Fast-Growing Teams, Enterprise Organizations. Supports both self-serve adoption and enterprise-grade deployments.",
+      "public_emails": [
+        "abuse@supabase.com",
+        "help-events@supabase.com",
+        "legal@supabase.com",
+        "privacy@supabase.com",
+        "security@supabase.com"
+      ],
+      "leadership": [],
+      "linkedin_urls": [
+        "https://www.linkedin.com/company/supabase"
+      ],
+      "confidence_score": 0.848,
+      "confidence_breakdown": {
+        "crawl_coverage": 1.0,
+        "core_profile_completeness": 1.0,
+        "contact_verification": 1.0,
+        "leadership_verification": 0.0,
+        "extraction_method_factor": 0.65,
+        "overall": 0.848
+      },
+      "data_gaps": [
+        "leadership (not publicly listed on crawled pages)",
+        "llm_enrichment (OPENAI_API_KEY not configured; grounded extractive mode used)"
+      ],
+      "source_references": [
+        {
+          "url": "https://supabase.com/",
+          "page_type": "home",
+          "title": "Supabase | The Postgres Development Platform",
+          "http_status": 200,
+          "render_engine": "playwright:chrome",
+          "char_count": 3002,
+          "tokens_estimate": 626
+        },
+        {
+          "url": "https://supabase.com/company",
+          "page_type": "company",
+          "title": "One of the world's fastest-growing open source communities | Supabase",
+          "http_status": 200,
+          "render_engine": "playwright:chrome",
+          "char_count": 2168,
+          "tokens_estimate": 533
+        },
+        {
+          "url": "https://supabase.com/pricing",
+          "page_type": "pricing",
+          "title": "Pricing & Fees | Supabase",
+          "http_status": 200,
+          "render_engine": "playwright:chrome",
+          "char_count": 5928,
+          "tokens_estimate": 1683
+        },
+        {
+          "url": "https://supabase.com/contact-us",
+          "page_type": "contact",
+          "title": "Contact Us | Supabase",
+          "http_status": 200,
+          "render_engine": "playwright:chrome",
+          "char_count": 1392,
+          "tokens_estimate": 267
+        },
+        {
+          "url": "https://supabase.com/features",
+          "page_type": "products",
+          "title": "Supabase Features",
+          "http_status": 200,
+          "render_engine": "playwright:chrome",
+          "char_count": 5977,
+          "tokens_estimate": 1199
+        }
+      ],
+      "discovered_pages_count": 10,
+      "pages_crawled_count": 5,
+      "robots_status": "parsed",
+      "bot_blocked": false,
+      "warnings": [],
+      "error_message": null,
+      "token_usage": {
+        "model": "extractive_fallback",
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "raw_tokens_before_cleaning": 377460,
+        "tokens_after_cleaning": 4422,
+        "estimated_cost_usd": 0.0
+      },
+      "duration_seconds": 27.05,
+      "extracted_at": "2026-12-20T09:16:36.761249+00:00"
+    },
+    {
+      "domain": "vapi.ai",
+      "website_url": "https://vapi.ai",
+      "status": "success",
+      "extraction_mode": "extractive_fallback",
+      "company_name": "Vapi",
+      "industry": "Voice AI & Conversational AI Infrastructure",
+      "company_overview": "Build, test, and deploy advanced voice AI agents in minutes with Vapi. The platform for developers creating conversational voice AI. Voice AI agents for developers - build, test and deploy voice agents in minutes. Talk to a Vapi voice AI expert about Vapi Scale enterprise voice infrastructure.",
+      "products_and_services": [
+        "One platform for all your voice agents.",
+        "Build, test, and deploy in minutes.",
+        "Ship better agents. Faster. Every time.",
+        "Hear for yourself",
+        "API-native by design",
+        "Enterprise-ready capabilities",
+        "Everyday Calls. Extraordinary Outcomes.",
+        "Choose your Success Package"
+      ],
+      "target_audience": [
+        "Developers & Software Engineers",
+        "AI & Voice Engineers",
+        "Enterprise Organizations"
+      ],
+      "ideal_customer_profile": "Organizations and teams seeking solutions in Voice AI & Conversational AI Infrastructure, primarily serving Developers & Software Engineers, AI & Voice Engineers, Enterprise Organizations. Offers enterprise-focused security and scaling capabilities.",
+      "public_emails": [],
+      "leadership": [],
+      "linkedin_urls": [
+        "https://www.linkedin.com/company/vapi-ai"
+      ],
+      "confidence_score": 0.765,
+      "confidence_breakdown": {
+        "crawl_coverage": 1.0,
+        "core_profile_completeness": 1.0,
+        "contact_verification": 0.45,
+        "leadership_verification": 0.0,
+        "extraction_method_factor": 0.65,
+        "overall": 0.765
+      },
+      "data_gaps": [
+        "public_emails (not publicly listed on crawled pages)",
+        "leadership (not publicly listed on crawled pages)",
+        "llm_enrichment (OPENAI_API_KEY not configured; grounded extractive mode used)"
+      ],
+      "source_references": [
+        {
+          "url": "https://vapi.ai/",
+          "page_type": "home",
+          "title": "Vapi - Build Advanced Voice AI Agents",
+          "http_status": 200,
+          "render_engine": "playwright:chrome",
+          "char_count": 2698,
+          "tokens_estimate": 552
+        },
+        {
+          "url": "https://vapi.ai/pricing",
+          "page_type": "pricing",
+          "title": "Vapi - Build Advanced Voice AI Agents",
+          "http_status": 200,
+          "render_engine": "playwright:chrome",
+          "char_count": 3917,
+          "tokens_estimate": 919
+        },
+        {
+          "url": "https://vapi.ai/platform",
+          "page_type": "products",
+          "title": "Vapi - Build Advanced Voice AI Agents",
+          "http_status": 200,
+          "render_engine": "playwright:chrome",
+          "char_count": 2813,
+          "tokens_estimate": 558
+        },
+        {
+          "url": "https://vapi.ai/sales",
+          "page_type": "contact",
+          "title": "Contact Sales - VAPI",
+          "http_status": 200,
+          "render_engine": "playwright:chrome",
+          "char_count": 991,
+          "tokens_estimate": 237
+        }
+      ],
+      "discovered_pages_count": 7,
+      "pages_crawled_count": 4,
+      "robots_status": "parsed",
+      "bot_blocked": false,
+      "warnings": [
+        "HTTP 404 on https://vapi.ai/about (skipped).",
+        "HTTP 404 on https://vapi.ai/company (skipped).",
+        "HTTP 404 on https://vapi.ai/team (skipped).",
+        "HTTP 404 on https://vapi.ai/leadership (skipped)."
+      ],
+      "error_message": null,
+      "token_usage": {
+        "model": "extractive_fallback",
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "raw_tokens_before_cleaning": 3068544,
+        "tokens_after_cleaning": 2183,
+        "estimated_cost_usd": 0.0
+      },
+      "duration_seconds": 36.0,
+      "extracted_at": "2026-12-20T09:17:12.763374+00:00"
+    }
+  ]
+}

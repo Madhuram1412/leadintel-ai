@@ -1,0 +1,26 @@
+# Core Scraping & Parsing
+playwright>=1.45.0
+beautifulsoup4>=4.12.3
+lxml>=5.2.0
+httpx>=0.27.0
+
+# AI & Validation
+openai>=1.40.0
+pydantic>=2.7.0
+tiktoken>=0.7.0
+
+# Backend API
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+
+# Dashboard & Data Visualization
+streamlit>=1.36.0
+pandas>=2.2.2
+plotly>=5.22.0
+
+# Utilities
+python-dotenv>=1.0.1
+
+# Testing
+pytest>=8.2.0
+pytest-asyncio>=0.23.7
