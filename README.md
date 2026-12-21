@@ -19,9 +19,10 @@ LeadIntel AI is an end-to-end autonomous AI agent that visits company websites u
 
 3. **Structured AI Extraction & Zero-Fabrication Guard (`agent/extractor.py`, `agent/schemas.py`)**
    - Extracts company name, industry, overview, products & services, target audience, Ideal Customer Profile (ICP), public business emails, leadership members & titles, LinkedIn URLs, data gaps, and confidence score (`0.0–1.0`).
-   - Uses OpenAI Structured Outputs (`LLMCompanyExtraction`) with retry/exponential backoff for rate limits and transient errors.
+   - Supports multiple LLM providers (`auto`, `openai`, `groq`, `gemini`, `anthropic`, `ollama`) with Pydantic v2 structured outputs and retry/exponential backoff.
    - **Post-extraction grounding verification** drops any email, LinkedIn URL, or leadership name not literally present in the crawled pages.
-   - **Grounded Extractive Fallback**: if `OPENAI_API_KEY` is not set, runs strictly factual extractive parsing labeled `extractive_fallback` (never fabricates details).
+   - **Grounded Extractive Fallback**: if no LLM provider key is configured, runs strictly factual extractive parsing labeled `extractive_fallback` (never fabricates details).
+   - **Optional Search Enrichment (`agent/search.py`)**: uses Tavily (`TAVILY_API_KEY`) or SerpAPI (`SERPAPI_API_KEY`) to look up external LinkedIn profile URLs for founders/leaders when not listed directly on the company website.
 
 4. **12-Step Agentic Workflow (`agent/workflow.py`)**
    1. Accept company domains
@@ -63,7 +64,8 @@ LeadIntel AI/
 ├── agent/
 │   ├── crawler.py          # Autonomous Playwright/httpx crawler & bot-block detector
 │   ├── cleaner.py          # BeautifulSoup HTML cleaner, Markdown converter & token optimizer
-│   ├── extractor.py        # OpenAI Structured Output extractor + grounded fallback
+│   ├── extractor.py        # Multi-provider LLM extractor (OpenAI/Groq/Gemini/Anthropic/Ollama) + fallback
+│   ├── search.py           # Optional Tavily / SerpAPI founder LinkedIn URL enrichment
 │   ├── schemas.py          # Pydantic v2 data schemas
 │   ├── scorer.py           # Deterministic 0.0–1.0 confidence scoring
 │   ├── pricing.py          # OpenAI token counting & cost estimation
@@ -122,11 +124,22 @@ playwright install chromium
 cp .env.example .env
 ```
 
-Edit `.env` and add your OpenAI key (optional — without it, LeadIntel AI runs in honest `extractive_fallback` mode):
+Edit `.env` and add your preferred LLM key (optional — without it, LeadIntel AI runs in honest `extractive_fallback` mode):
 
 ```env
+LLM_PROVIDER=auto
 OPENAI_API_KEY=sk-...
 OPENAI_MODEL=gpt-4o-mini
+
+# Or use Groq / Gemini / Anthropic / Ollama:
+# GROQ_API_KEY=...
+# GEMINI_API_KEY=...
+# ANTHROPIC_API_KEY=...
+# OLLAMA_BASE_URL=http://localhost:11434/v1
+
+# Optional bonus: enrich missing founder LinkedIn URLs
+# TAVILY_API_KEY=...
+# SERPAPI_API_KEY=...
 ```
 
 ---

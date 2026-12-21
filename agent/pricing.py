@@ -7,6 +7,7 @@ from typing import Dict, Tuple
 # USD per 1,000,000 tokens: (input_price, output_price)
 # Reference: OpenAI public API pricing (configurable / updateable as pricing evolves)
 MODEL_PRICING_PER_1M: Dict[str, Tuple[float, float]] = {
+    # OpenAI
     "gpt-4o-mini": (0.15, 0.60),
     "gpt-4o": (2.50, 10.00),
     "gpt-4.1-nano": (0.10, 0.40),
@@ -14,6 +15,18 @@ MODEL_PRICING_PER_1M: Dict[str, Tuple[float, float]] = {
     "gpt-4.1": (2.00, 8.00),
     "gpt-4-turbo": (10.00, 30.00),
     "gpt-3.5-turbo": (0.50, 1.50),
+    # Groq (approximate public API rates)
+    "llama-3.3-70b-versatile": (0.59, 0.79),
+    "llama-3.1-8b-instant": (0.05, 0.08),
+    # Gemini (approximate public API rates)
+    "gemini-2.0-flash": (0.10, 0.40),
+    "gemini-2.5-flash": (0.15, 0.60),
+    # Anthropic (approximate public API rates)
+    "claude-3-5-sonnet": (3.00, 15.00),
+    "claude-3-5-haiku": (0.80, 4.00),
+    # Local Ollama
+    "ollama": (0.0, 0.0),
+    "llama3.2": (0.0, 0.0),
 }
 
 _TIKTOKEN_CACHE = {}

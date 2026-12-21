@@ -102,7 +102,7 @@ class LLMCompanyExtraction(BaseModel):
     )
     company_overview: Optional[str] = Field(
         default=None,
-        description="Concise factual 2-4 sentence overview strictly grounded in crawled content.",
+        description="Concise factual 2-sentence summary of what the company does, strictly grounded in crawled content.",
     )
     products_and_services: List[str] = Field(
         default_factory=list,
@@ -140,7 +140,15 @@ class CompanyIntelligence(BaseModel):
     domain: str
     website_url: str
     status: Literal["success", "partial", "blocked", "failed"] = "success"
-    extraction_mode: Literal["openai_llm", "extractive_fallback", "none"] = "none"
+    extraction_mode: Literal[
+        "openai_llm",
+        "groq_llm",
+        "gemini_llm",
+        "anthropic_llm",
+        "ollama_llm",
+        "extractive_fallback",
+        "none",
+    ] = "none"
 
     company_name: Optional[str] = None
     industry: Optional[str] = None

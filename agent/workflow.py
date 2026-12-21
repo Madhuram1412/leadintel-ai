@@ -11,6 +11,7 @@ from typing import Callable, List, Optional, Sequence
 from agent.cleaner import build_llm_context_bundle
 from agent.crawler import AutonomousCrawler
 from agent.extractor import CompanyIntelligenceExtractor
+from agent.search import LinkedInSearchEnricher
 from agent.schemas import (
     CompanyIntelligence,
     ExtractionRunResult,
@@ -50,6 +51,7 @@ class LeadIntelWorkflow:
     def __init__(self, settings: Optional[Settings] = None) -> None:
         self.settings = settings or get_settings()
         self.extractor = CompanyIntelligenceExtractor(self.settings)
+        self.search_enricher = LinkedInSearchEnricher(self.settings)
 
     def run(
         self,
@@ -183,6 +185,25 @@ class LeadIntelWorkflow:
                     prefer_llm=prefer_llm,
                 )
 
+                # Optional Bonus Step: Enrich missing founder LinkedIn URLs via Tavily / SerpAPI
+                search_warnings: List[str] = []
+                if extracted.leadership and self.search_enricher.active_provider:
+                    _notify(
+                        f"[{domain}] Enriching missing founder LinkedIn URLs via {self.search_enricher.active_provider}...",
+                        base_frac + step_span * 0.88,
+                    )
+                    updated_leaders, found_urls, search_warnings = self.search_enricher.enrich_leadership(
+                        company_name=extracted.company_name,
+                        domain=domain,
+                        leadership=extracted.leadership,
+                    )
+                    extracted.leadership = updated_leaders
+                    existing_li = set(extracted.linkedin_urls)
+                    for url in found_urls:
+                        if url not in existing_li:
+                            extracted.linkedin_urls.append(url)
+                            existing_li.add(url)
+
                 # Step 10: Explainable confidence score
                 conf_score, conf_breakdown = calculate_confidence(
                     pages_crawled=len(valid_pages),
@@ -239,7 +260,7 @@ class LeadIntelWorkflow:
                     pages_crawled_count=len(valid_pages),
                     robots_status=crawl.robots_status,
                     bot_blocked=crawl.bot_blocked,
-                    warnings=crawl.warnings + ext_warnings,
+                    warnings=crawl.warnings + ext_warnings + search_warnings,
                     token_usage=token_usage,
                     duration_seconds=round(time.perf_counter() - domain_start, 2),
                 )

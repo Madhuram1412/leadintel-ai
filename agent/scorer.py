@@ -69,7 +69,7 @@ def calculate_confidence(
         leadership_score = min(1.0, 0.55 + 0.15 * min(3, len(leadership) - 1))
 
     # 5. Extraction method factor
-    if extraction_mode == "openai_llm":
+    if extraction_mode.endswith("_llm") or extraction_mode == "openai_llm":
         method_score = 1.0
     elif extraction_mode == "extractive_fallback":
         method_score = 0.65

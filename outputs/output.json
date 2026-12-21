@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-20T09:17:12.765375+00:00",
+  "generated_at": "2026-12-21T02:58:24.344114+00:00",
   "application": "LeadIntel AI",
   "total_companies": 3,
   "metadata": {
-    "run_id": "run_20261220_091527_84a34c",
-    "started_at": "2026-12-20T09:15:27.358406+00:00",
-    "completed_at": "2026-12-20T09:17:12.763679+00:00",
+    "run_id": "run_20261221_025601_644bbe",
+    "started_at": "2026-12-21T02:56:01.374611+00:00",
+    "completed_at": "2026-12-21T02:58:24.339159+00:00",
     "domains_requested": [
       "postman.com",
       "supabase.com",
@@ -22,7 +22,7 @@
     "total_completion_tokens": 0,
     "total_tokens": 0,
     "total_cost_usd": 0.0,
-    "duration_seconds": 105.41,
+    "duration_seconds": 142.96,
     "output_json_path": "C:\\Users\\HELLO\\Downloads\\LeadIntel AI\\outputs\\output.json",
     "output_csv_path": "C:\\Users\\HELLO\\Downloads\\LeadIntel AI\\outputs\\output.csv"
   },
@@ -34,7 +34,7 @@
       "extraction_mode": "extractive_fallback",
       "company_name": "Postman",
       "industry": "API Development & Developer Tools",
-      "company_overview": "Postman is a collaboration platform for API development. Postman's features simplify each step of building an API and streamline collaboration so you can create better APIs—faster. Main site navigation for Postman, the API platform for building, testing, and collaborating on APIs. Move from development to production faster, with higher accuracy and fewer tokens. Context, simulation, and verification for every agent.",
+      "company_overview": "Postman is a collaboration platform for API development. Postman's features simplify each step of building an API and streamline collaboration so you can create better APIs—faster.",
       "products_and_services": [
         "Equip your agents with pre-built skills",
         "api-discovery",
@@ -90,7 +90,7 @@
         "overall": 0.933
       },
       "data_gaps": [
-        "llm_enrichment (OPENAI_API_KEY not configured; grounded extractive mode used)"
+        "llm_enrichment (no LLM API key configured; grounded extractive mode used)"
       ],
       "source_references": [
         {
@@ -128,34 +128,27 @@
           "render_engine": "playwright:chrome",
           "char_count": 551,
           "tokens_estimate": 120
-        },
-        {
-          "url": "https://www.postman.com/company/contact-us/",
-          "page_type": "company",
-          "title": "Contact Us | Postman",
-          "http_status": 200,
-          "render_engine": "playwright:chrome",
-          "char_count": 1185,
-          "tokens_estimate": 329
         }
       ],
       "discovered_pages_count": 9,
-      "pages_crawled_count": 5,
+      "pages_crawled_count": 4,
       "robots_status": "parsed",
       "bot_blocked": false,
-      "warnings": [],
+      "warnings": [
+        "No LLM provider configured (set OPENAI_API_KEY, GROQ_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY, or LLM_PROVIDER=ollama) — ran grounded extractive fallback."
+      ],
       "error_message": null,
       "token_usage": {
         "model": "extractive_fallback",
         "prompt_tokens": 0,
         "completion_tokens": 0,
         "total_tokens": 0,
-        "raw_tokens_before_cleaning": 660979,
-        "tokens_after_cleaning": 3311,
+        "raw_tokens_before_cleaning": 551940,
+        "tokens_after_cleaning": 3103,
         "estimated_cost_usd": 0.0
       },
-      "duration_seconds": 42.35,
-      "extracted_at": "2026-12-20T09:16:09.715156+00:00"
+      "duration_seconds": 47.61,
+      "extracted_at": "2026-12-21T02:56:48.986749+00:00"
     },
     {
       "domain": "supabase.com",
@@ -164,7 +157,7 @@
       "extraction_mode": "extractive_fallback",
       "company_name": "Supabase",
       "industry": "Developer Infrastructure & Cloud Database (BaaS)",
-      "company_overview": "Build production-grade applications with a Postgres database, Authentication, instant APIs, Realtime, Functions, Storage and Vector embeddings. Start for free. Supabase is the community that builds the infrastructure for your applications. Build using Supabase for any size project—from a new startup to even large growing companies Explore Supabase fees and pricing information. Find our competitive pricing Plans, with no hidden pricing. We have a generous Free Plan for those getting started, and Pay As You Go for those scaling up. Projects on paid plans aren't paused for inactivity.",
+      "company_overview": "Build production-grade applications with a Postgres database, Authentication, instant APIs, Realtime, Functions, Storage and Vector embeddings. Start for free.",
       "products_and_services": [
         "Postgres Database",
         "Authentication",
@@ -204,7 +197,7 @@
       },
       "data_gaps": [
         "leadership (not publicly listed on crawled pages)",
-        "llm_enrichment (OPENAI_API_KEY not configured; grounded extractive mode used)"
+        "llm_enrichment (no LLM API key configured; grounded extractive mode used)"
       ],
       "source_references": [
         {
@@ -242,34 +235,27 @@
           "render_engine": "playwright:chrome",
           "char_count": 1392,
           "tokens_estimate": 267
-        },
-        {
-          "url": "https://supabase.com/features",
-          "page_type": "products",
-          "title": "Supabase Features",
-          "http_status": 200,
-          "render_engine": "playwright:chrome",
-          "char_count": 5977,
-          "tokens_estimate": 1199
         }
       ],
       "discovered_pages_count": 10,
-      "pages_crawled_count": 5,
+      "pages_crawled_count": 4,
       "robots_status": "parsed",
       "bot_blocked": false,
-      "warnings": [],
+      "warnings": [
+        "No LLM provider configured (set OPENAI_API_KEY, GROQ_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY, or LLM_PROVIDER=ollama) — ran grounded extractive fallback."
+      ],
       "error_message": null,
       "token_usage": {
         "model": "extractive_fallback",
         "prompt_tokens": 0,
         "completion_tokens": 0,
         "total_tokens": 0,
-        "raw_tokens_before_cleaning": 377460,
-        "tokens_after_cleaning": 4422,
+        "raw_tokens_before_cleaning": 276701,
+        "tokens_after_cleaning": 3204,
         "estimated_cost_usd": 0.0
       },
-      "duration_seconds": 27.05,
-      "extracted_at": "2026-12-20T09:16:36.761249+00:00"
+      "duration_seconds": 54.31,
+      "extracted_at": "2026-12-21T02:57:43.298635+00:00"
     },
     {
       "domain": "vapi.ai",
@@ -278,7 +264,7 @@
       "extraction_mode": "extractive_fallback",
       "company_name": "Vapi",
       "industry": "Voice AI & Conversational AI Infrastructure",
-      "company_overview": "Build, test, and deploy advanced voice AI agents in minutes with Vapi. The platform for developers creating conversational voice AI. Voice AI agents for developers - build, test and deploy voice agents in minutes. Talk to a Vapi voice AI expert about Vapi Scale enterprise voice infrastructure.",
+      "company_overview": "Build, test, and deploy advanced voice AI agents in minutes with Vapi. The platform for developers creating conversational voice AI.",
       "products_and_services": [
         "One platform for all your voice agents.",
         "Build, test, and deploy in minutes.",
@@ -312,7 +298,7 @@
       "data_gaps": [
         "public_emails (not publicly listed on crawled pages)",
         "leadership (not publicly listed on crawled pages)",
-        "llm_enrichment (OPENAI_API_KEY not configured; grounded extractive mode used)"
+        "llm_enrichment (no LLM API key configured; grounded extractive mode used)"
       ],
       "source_references": [
         {
@@ -357,10 +343,7 @@
       "robots_status": "parsed",
       "bot_blocked": false,
       "warnings": [
-        "HTTP 404 on https://vapi.ai/about (skipped).",
-        "HTTP 404 on https://vapi.ai/company (skipped).",
-        "HTTP 404 on https://vapi.ai/team (skipped).",
-        "HTTP 404 on https://vapi.ai/leadership (skipped)."
+        "No LLM provider configured (set OPENAI_API_KEY, GROQ_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY, or LLM_PROVIDER=ollama) — ran grounded extractive fallback."
       ],
       "error_message": null,
       "token_usage": {
@@ -368,12 +351,12 @@
         "prompt_tokens": 0,
         "completion_tokens": 0,
         "total_tokens": 0,
-        "raw_tokens_before_cleaning": 3068544,
+        "raw_tokens_before_cleaning": 1987441,
         "tokens_after_cleaning": 2183,
         "estimated_cost_usd": 0.0
       },
-      "duration_seconds": 36.0,
-      "extracted_at": "2026-12-20T09:17:12.763374+00:00"
+      "duration_seconds": 41.04,
+      "extracted_at": "2026-12-21T02:58:24.339159+00:00"
     }
   ]
 }

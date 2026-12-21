@@ -37,7 +37,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--no-llm",
         action="store_true",
-        help="Skip OpenAI API and run grounded extractive fallback mode.",
+        help="Skip LLM API providers and run grounded extractive fallback mode.",
     )
     parser.add_argument(
         "--output-json",

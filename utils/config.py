@@ -49,12 +49,30 @@ def _resolve_path(raw: str, default_rel: str) -> Path:
 
 def mask_api_key(key: str | None) -> str:
     """Return a safe masked preview of an API key (never exposes secret)."""
-    if not key or key.strip() in {"", "your_openai_api_key_here"}:
+    placeholders = {
+        "",
+        "your_openai_api_key_here",
+        "your_groq_api_key_here",
+        "your_gemini_api_key_here",
+        "your_anthropic_api_key_here",
+        "your_tavily_api_key_here",
+        "your_serpapi_api_key_here",
+    }
+    if not key or key.strip() in placeholders:
         return "Not configured"
     k = key.strip()
     if len(k) <= 8:
         return "*" * len(k)
     return f"{k[:3]}...{k[-4:]}"
+
+
+def _is_real_key(key: str | None, placeholder: str = "") -> bool:
+    val = (key or "").strip()
+    if not val:
+        return False
+    if placeholder and val == placeholder:
+        return False
+    return not val.startswith("your_")
 
 
 @dataclass(frozen=True)
@@ -86,10 +104,76 @@ class Settings:
 
     log_level: str
 
+    # Multi-provider LLM configuration (optional; defaults keep OpenAI behavior)
+    llm_provider: str = "auto"
+    openai_base_url: str = ""
+    groq_api_key: str = ""
+    groq_model: str = "llama-3.3-70b-versatile"
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.0-flash"
+    anthropic_api_key: str = ""
+    anthropic_model: str = "claude-3-5-sonnet-latest"
+    ollama_base_url: str = "http://localhost:11434/v1"
+    ollama_model: str = "llama3.2"
+
+    # Optional search APIs for external founder LinkedIn enrichment
+    tavily_api_key: str = ""
+    serpapi_api_key: str = ""
+
+    @property
+    def has_tavily_key(self) -> bool:
+        return _is_real_key(self.tavily_api_key, "your_tavily_api_key_here")
+
+    @property
+    def has_serpapi_key(self) -> bool:
+        return _is_real_key(self.serpapi_api_key, "your_serpapi_api_key_here")
+
     @property
     def has_openai_key(self) -> bool:
-        key = self.openai_api_key.strip()
-        return bool(key) and key != "your_openai_api_key_here"
+        return _is_real_key(self.openai_api_key, "your_openai_api_key_here")
+
+    @property
+    def has_groq_key(self) -> bool:
+        return _is_real_key(self.groq_api_key, "your_groq_api_key_here")
+
+    @property
+    def has_gemini_key(self) -> bool:
+        return _is_real_key(self.gemini_api_key, "your_gemini_api_key_here")
+
+    @property
+    def has_anthropic_key(self) -> bool:
+        return _is_real_key(self.anthropic_api_key, "your_anthropic_api_key_here")
+
+    def resolve_llm_provider(self) -> str | None:
+        """Resolve which LLM provider to use, or None for grounded extractive fallback."""
+        requested = (self.llm_provider or "auto").strip().lower()
+        if requested == "openai":
+            return "openai" if self.has_openai_key else None
+        if requested == "groq":
+            return "groq" if self.has_groq_key else None
+        if requested == "gemini":
+            return "gemini" if self.has_gemini_key else None
+        if requested == "anthropic":
+            return "anthropic" if self.has_anthropic_key else None
+        if requested == "ollama":
+            return "ollama"
+        if requested == "none":
+            return None
+
+        # Auto-select first configured cloud API provider
+        if self.has_openai_key:
+            return "openai"
+        if self.has_groq_key:
+            return "groq"
+        if self.has_gemini_key:
+            return "gemini"
+        if self.has_anthropic_key:
+            return "anthropic"
+        return None
+
+    @property
+    def has_any_llm(self) -> bool:
+        return self.resolve_llm_provider() is not None
 
     def public_summary(self) -> Dict[str, object]:
         """Return non-sensitive settings safe for API responses and UI display."""
@@ -99,6 +183,21 @@ class Settings:
             "openai_model": self.openai_model,
             "openai_max_retries": self.openai_max_retries,
             "openai_timeout_seconds": self.openai_timeout_seconds,
+            "llm_provider": self.llm_provider,
+            "active_llm_provider": self.resolve_llm_provider() or "extractive_fallback",
+            "groq_configured": self.has_groq_key,
+            "groq_key_preview": mask_api_key(self.groq_api_key),
+            "groq_model": self.groq_model,
+            "gemini_configured": self.has_gemini_key,
+            "gemini_key_preview": mask_api_key(self.gemini_api_key),
+            "gemini_model": self.gemini_model,
+            "anthropic_configured": self.has_anthropic_key,
+            "anthropic_key_preview": mask_api_key(self.anthropic_api_key),
+            "anthropic_model": self.anthropic_model,
+            "ollama_base_url": self.ollama_base_url,
+            "ollama_model": self.ollama_model,
+            "tavily_configured": self.has_tavily_key,
+            "serpapi_configured": self.has_serpapi_key,
             "crawl_use_playwright": self.crawl_use_playwright,
             "crawl_max_pages_per_domain": self.crawl_max_pages_per_domain,
             "crawl_timeout_seconds": self.crawl_timeout_seconds,
@@ -121,6 +220,20 @@ def get_settings() -> Settings:
         openai_model=os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini",
         openai_max_retries=max(1, _get_int("OPENAI_MAX_RETRIES", 3)),
         openai_timeout_seconds=max(10, _get_int("OPENAI_TIMEOUT_SECONDS", 60)),
+        llm_provider=os.getenv("LLM_PROVIDER", "auto").strip().lower() or "auto",
+        openai_base_url=os.getenv("OPENAI_BASE_URL", "").strip(),
+        groq_api_key=os.getenv("GROQ_API_KEY", "").strip(),
+        groq_model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip() or "llama-3.3-70b-versatile",
+        gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
+        gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.0-flash").strip() or "gemini-2.0-flash",
+        anthropic_api_key=os.getenv("ANTHROPIC_API_KEY", "").strip(),
+        anthropic_model=os.getenv("ANTHROPIC_MODEL", "claude-3-5-sonnet-latest").strip()
+        or "claude-3-5-sonnet-latest",
+        ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1").strip()
+        or "http://localhost:11434/v1",
+        ollama_model=os.getenv("OLLAMA_MODEL", "llama3.2").strip() or "llama3.2",
+        tavily_api_key=os.getenv("TAVILY_API_KEY", "").strip(),
+        serpapi_api_key=os.getenv("SERPAPI_API_KEY", "").strip(),
         crawl_use_playwright=_get_bool("CRAWL_USE_PLAYWRIGHT", True),
         crawl_max_pages_per_domain=max(1, min(15, _get_int("CRAWL_MAX_PAGES_PER_DOMAIN", 6))),
         crawl_timeout_seconds=max(5, min(60, _get_int("CRAWL_TIMEOUT_SECONDS", 20))),

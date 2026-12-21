@@ -1,9 +1,11 @@
 """Tests for pricing, grounding verification, fallback extraction, and mocked OpenAI LLM."""
 
 from agent.cleaner import clean_html_to_page
-from agent.extractor import _verify_grounding, extract_with_fallback
+from agent.extractor import _limit_to_two_sentences, _verify_grounding, extract_with_fallback
 from agent.pricing import estimate_cost_usd
 from agent.schemas import LeadershipMember, LLMCompanyExtraction
+from agent.scorer import calculate_confidence
+from utils.config import get_settings
 
 
 def test_estimate_cost_usd():
@@ -58,3 +60,47 @@ def test_grounded_fallback_extraction_no_fabrication():
     assert usage.total_tokens == 0
     assert usage.estimated_cost_usd == 0.0
     assert any("public_emails" in g for g in extracted.data_gaps)
+
+
+def test_limit_to_two_sentences():
+    text = (
+        "Acme Inc. builds cloud APIs for developers. "
+        "It helps teams ship faster, e.g. with automated testing. "
+        "This third sentence should be dropped. "
+        "And this fourth sentence too."
+    )
+    capped = _limit_to_two_sentences(text)
+    assert capped is not None
+    assert "Acme Inc." in capped
+    assert "automated testing." in capped
+    assert "third sentence" not in capped
+    assert "fourth sentence" not in capped
+
+
+def test_multi_provider_resolution_and_scoring(monkeypatch):
+    for var in ("OPENAI_API_KEY", "GROQ_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv("LLM_PROVIDER", "auto")
+    assert get_settings().resolve_llm_provider() is None
+
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_test_1234567890")
+    assert get_settings().resolve_llm_provider() == "groq"
+
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
+    assert get_settings().resolve_llm_provider() == "ollama"
+
+    score, breakdown = calculate_confidence(
+        pages_crawled=4,
+        company_name="TestCo",
+        industry="Developer Tools",
+        company_overview="First sentence. Second sentence.",
+        products_and_services=["API", "SDK"],
+        target_audience=["Developers"],
+        ideal_customer_profile="Teams building APIs.",
+        public_emails=["hello@testco.com"],
+        linkedin_urls=["https://www.linkedin.com/company/testco"],
+        leadership=[],
+        extraction_mode="groq_llm",
+    )
+    assert breakdown.extraction_method_factor == 1.0
+    assert 0.0 < score <= 1.0

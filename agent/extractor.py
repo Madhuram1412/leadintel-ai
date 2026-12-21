@@ -24,7 +24,7 @@ CRITICAL ANTI-HALLUCINATION RULES:
    - leadership names or titles (only include people explicitly named in the text)
    - LinkedIn URLs (only include URLs literally present in the text/pre-extracted list)
 3. If any field cannot be verified from the crawled content, set it to null (or empty list []) and add the field name to `data_gaps`.
-4. Keep `company_overview` concise (2-4 factual sentences).
+4. Keep `company_overview` strictly to 2 concise, factual sentences summarizing what the company does.
 5. Keep `products_and_services` and `target_audience` concise and non-redundant (up to 8 items each).
 6. For `ideal_customer_profile`, summarize who benefits most strictly based on product, pricing, and audience evidence found on the site (do not invent employee counts or revenue unless stated).
 7. Every leadership member should include their `source_url` from the exact page where their name appeared.
@@ -91,6 +91,28 @@ def _dedup_preserve_order(items: List[str], limit: int = 12) -> List[str]:
             if len(out) >= limit:
                 break
     return out
+
+
+def _limit_to_two_sentences(text: Optional[str]) -> Optional[str]:
+    """Ensure company_overview is strictly at most 2 concise sentences."""
+    if not text:
+        return None
+    cleaned = " ".join(str(text).split()).strip()
+    if not cleaned:
+        return None
+    # Split on sentence-ending punctuation followed by whitespace and a capital/quote/digit
+    # Avoid splitting on common abbreviations like Inc., Co., e.g., i.e., U.S., Mr., Dr.
+    sentences = re.split(
+        r"(?<!\bInc)(?<!\bCo)(?<!\bLtd)(?<!\bCorp)(?<!\bDr)(?<!\bMr)(?<!\bMs)(?<!\be\.g)(?<!\bi\.e)(?<!\bU\.S)(?<=[.!?])\s+(?=[A-Z0-9\"'])",
+        cleaned,
+    )
+    kept = [s.strip() for s in sentences if s.strip()][:2]
+    if not kept:
+        return None
+    result = " ".join(kept)
+    if result and result[-1] not in ".!?":
+        result += "."
+    return result
 
 
 def _verify_grounding(
@@ -166,6 +188,7 @@ def _verify_grounding(
 
     return parsed.model_copy(
         update={
+            "company_overview": _limit_to_two_sentences(parsed.company_overview),
             "public_emails": verified_emails,
             "linkedin_urls": verified_linkedin,
             "leadership": verified_leadership,
@@ -327,7 +350,7 @@ def extract_with_fallback(
                 break
 
     dedup_overview = _dedup_preserve_order(overview_candidates, limit=3)
-    overview = " ".join(dedup_overview)[:700] if dedup_overview else None
+    overview = _limit_to_two_sentences(" ".join(dedup_overview)[:700]) if dedup_overview else None
 
     # Industry detection strictly grounded in page text
     industry: Optional[str] = None
@@ -401,7 +424,7 @@ def extract_with_fallback(
         gaps.append("leadership (not publicly listed on crawled pages)")
     if not linkedin_urls:
         gaps.append("linkedin_urls (not found on crawled pages)")
-    gaps.append("llm_enrichment (OPENAI_API_KEY not configured; grounded extractive mode used)")
+    gaps.append("llm_enrichment (no LLM API key configured; grounded extractive mode used)")
 
     parsed = LLMCompanyExtraction(
         company_name=company_name,
@@ -427,11 +450,45 @@ def extract_with_fallback(
     return parsed, usage
 
 
+_PROVIDER_BASE_URLS: Dict[str, str] = {
+    "groq": "https://api.groq.com/openai/v1",
+    "gemini": "https://generativelanguage.googleapis.com/v1beta/openai/",
+}
+
+
 class CompanyIntelligenceExtractor:
-    """Extracts validated Pydantic company intelligence via OpenAI API with retry & fallback."""
+    """Extracts validated Pydantic company intelligence via OpenAI/Groq/Gemini/Anthropic/Ollama with fallback."""
 
     def __init__(self, settings: Optional[Settings] = None) -> None:
         self.settings = settings or get_settings()
+
+    def _provider_config(self, provider: str) -> Tuple[str, str, Optional[str]]:
+        """Return (api_key, model, base_url) for an OpenAI-compatible provider."""
+        if provider == "openai":
+            return (
+                self.settings.openai_api_key,
+                self.settings.openai_model,
+                self.settings.openai_base_url or None,
+            )
+        if provider == "groq":
+            return (
+                self.settings.groq_api_key,
+                self.settings.groq_model,
+                _PROVIDER_BASE_URLS["groq"],
+            )
+        if provider == "gemini":
+            return (
+                self.settings.gemini_api_key,
+                self.settings.gemini_model,
+                _PROVIDER_BASE_URLS["gemini"],
+            )
+        if provider == "ollama":
+            return (
+                "ollama",
+                self.settings.ollama_model,
+                self.settings.ollama_base_url,
+            )
+        raise ValueError(f"Unsupported OpenAI-compatible provider: {provider}")
 
     def extract(
         self,
@@ -444,40 +501,55 @@ class CompanyIntelligenceExtractor:
     ) -> Tuple[LLMCompanyExtraction, TokenUsage, str, List[str]]:
         """Run extraction and return (data, token_usage, extraction_mode, warnings)."""
         warnings: List[str] = []
+        provider = self.settings.resolve_llm_provider() if prefer_llm else None
 
-        if not prefer_llm or not self.settings.has_openai_key:
-            if prefer_llm and not self.settings.has_openai_key:
+        if not prefer_llm or not provider:
+            if prefer_llm and not provider:
                 warnings.append(
-                    "OPENAI_API_KEY not configured — ran grounded extractive fallback (zero fabricated data)."
+                    "No LLM provider configured (set OPENAI_API_KEY, GROQ_API_KEY, GEMINI_API_KEY, "
+                    "ANTHROPIC_API_KEY, or LLM_PROVIDER=ollama) — ran grounded extractive fallback."
                 )
             data, usage = extract_with_fallback(domain, pages, raw_tokens_before, tokens_after)
             return data, usage, "extractive_fallback", warnings
 
         try:
-            data, usage = self._extract_with_openai(
-                domain=domain,
-                pages=pages,
-                context_bundle=context_bundle,
-                raw_tokens_before=raw_tokens_before,
-                tokens_after=tokens_after,
-            )
-            return data, usage, "openai_llm", warnings
+            if provider == "anthropic":
+                data, usage = self._extract_with_anthropic(
+                    domain=domain,
+                    pages=pages,
+                    context_bundle=context_bundle,
+                    raw_tokens_before=raw_tokens_before,
+                    tokens_after=tokens_after,
+                )
+            else:
+                data, usage = self._extract_with_openai_compatible(
+                    provider=provider,
+                    domain=domain,
+                    pages=pages,
+                    context_bundle=context_bundle,
+                    raw_tokens_before=raw_tokens_before,
+                    tokens_after=tokens_after,
+                )
+            return data, usage, f"{provider}_llm", warnings
         except Exception as exc:
-            msg = f"OpenAI extraction failed after retries ({exc}); fell back to grounded extractive mode."
+            msg = f"{provider} LLM extraction failed after retries ({exc}); fell back to grounded extractive mode."
             logger.warning("[%s] %s", domain, msg)
             warnings.append(msg)
             data, usage = extract_with_fallback(domain, pages, raw_tokens_before, tokens_after)
             return data, usage, "extractive_fallback", warnings
 
-    def _extract_with_openai(
+    def _extract_with_openai_compatible(
         self,
+        provider: str,
         domain: str,
         pages: List[CrawlPage],
         context_bundle: str,
         raw_tokens_before: int,
         tokens_after: int,
     ) -> Tuple[LLMCompanyExtraction, TokenUsage]:
-        """Call OpenAI API with Structured Outputs (Pydantic), retries, and rate-limit backoff."""
+        """Call OpenAI, Groq, Gemini, or Ollama with strict Pydantic structured outputs."""
+        import json
+
         from openai import (
             APIConnectionError,
             APITimeoutError,
@@ -486,11 +558,15 @@ class CompanyIntelligenceExtractor:
             RateLimitError,
         )
 
-        client = OpenAI(
-            api_key=self.settings.openai_api_key,
-            timeout=self.settings.openai_timeout_seconds,
-            max_retries=0,  # Managed explicitly below for transparent logging
-        )
+        api_key, model, base_url = self._provider_config(provider)
+        client_kwargs: Dict[str, Any] = {
+            "api_key": api_key,
+            "timeout": self.settings.openai_timeout_seconds,
+            "max_retries": 0,  # Managed explicitly below for transparent logging
+        }
+        if base_url:
+            client_kwargs["base_url"] = base_url
+        client = OpenAI(**client_kwargs)
 
         user_prompt = (
             f"Target Company Domain: {domain}\n"
@@ -502,28 +578,50 @@ class CompanyIntelligenceExtractor:
         last_exc: Optional[Exception] = None
         for attempt in range(1, self.settings.openai_max_retries + 1):
             try:
-                response = client.beta.chat.completions.parse(
-                    model=self.settings.openai_model,
-                    messages=[
-                        {"role": "system", "content": SYSTEM_PROMPT},
-                        {"role": "user", "content": user_prompt},
-                    ],
-                    response_format=LLMCompanyExtraction,
-                    temperature=0.1,
-                )
-                message = response.choices[0].message
-                parsed = message.parsed
+                parsed: Optional[LLMCompanyExtraction] = None
+                response: Any = None
+                try:
+                    response = client.beta.chat.completions.parse(
+                        model=model,
+                        messages=[
+                            {"role": "system", "content": SYSTEM_PROMPT},
+                            {"role": "user", "content": user_prompt},
+                        ],
+                        response_format=LLMCompanyExtraction,
+                        temperature=0.1,
+                    )
+                    parsed = response.choices[0].message.parsed
+                except Exception as parse_exc:
+                    # Fallback to standard JSON-object mode for providers that lack beta .parse()
+                    if provider == "openai":
+                        raise parse_exc
+                    schema_hint = json.dumps(LLMCompanyExtraction.model_json_schema())
+                    response = client.chat.completions.create(
+                        model=model,
+                        messages=[
+                            {
+                                "role": "system",
+                                "content": f"{SYSTEM_PROMPT}\n\nRespond ONLY with valid JSON matching this schema:\n{schema_hint}",
+                            },
+                            {"role": "user", "content": user_prompt},
+                        ],
+                        response_format={"type": "json_object"},
+                        temperature=0.1,
+                    )
+                    raw_content = response.choices[0].message.content or ""
+                    parsed = LLMCompanyExtraction.model_validate_json(raw_content)
+
                 if parsed is None:
                     raise ValueError("LLM returned empty structured output.")
 
                 prompt_tok = int(getattr(response.usage, "prompt_tokens", 0) or 0)
                 comp_tok = int(getattr(response.usage, "completion_tokens", 0) or 0)
                 total_tok = int(getattr(response.usage, "total_tokens", prompt_tok + comp_tok) or 0)
-                cost = estimate_cost_usd(self.settings.openai_model, prompt_tok, comp_tok)
+                cost = 0.0 if provider == "ollama" else estimate_cost_usd(model, prompt_tok, comp_tok)
 
                 verified = _verify_grounding(parsed, pages, context_bundle)
                 token_usage = TokenUsage(
-                    model=self.settings.openai_model,
+                    model=model,
                     prompt_tokens=prompt_tok,
                     completion_tokens=comp_tok,
                     total_tokens=total_tok,
@@ -536,8 +634,9 @@ class CompanyIntelligenceExtractor:
                 last_exc = exc
                 backoff = min(15.0, 1.5 * (2 ** (attempt - 1)))
                 logger.warning(
-                    "[%s] OpenAI transient error (attempt %d/%d): %s — retrying in %.1fs",
+                    "[%s] %s transient error (attempt %d/%d): %s — retrying in %.1fs",
                     domain,
+                    provider,
                     attempt,
                     self.settings.openai_max_retries,
                     exc,
@@ -548,4 +647,61 @@ class CompanyIntelligenceExtractor:
                 last_exc = exc
                 break
 
-        raise RuntimeError(str(last_exc) if last_exc else "Unknown OpenAI API failure")
+        raise RuntimeError(str(last_exc) if last_exc else f"Unknown {provider} API failure")
+
+    def _extract_with_anthropic(
+        self,
+        domain: str,
+        pages: List[CrawlPage],
+        context_bundle: str,
+        raw_tokens_before: int,
+        tokens_after: int,
+    ) -> Tuple[LLMCompanyExtraction, TokenUsage]:
+        """Call Anthropic Claude with strict tool-use JSON Schema structured output."""
+        import anthropic
+
+        client = anthropic.Anthropic(
+            api_key=self.settings.anthropic_api_key,
+            timeout=self.settings.openai_timeout_seconds,
+        )
+        tool_name = "record_company_intelligence"
+        user_prompt = (
+            f"Target Company Domain: {domain}\n"
+            f"Crawled Pages Count: {len(pages)}\n\n"
+            "Extract verified structured company intelligence strictly from the crawled content below "
+            f"by calling the `{tool_name}` tool.\n\n{context_bundle}"
+        )
+        response = client.messages.create(
+            model=self.settings.anthropic_model,
+            max_tokens=1500,
+            temperature=0.1,
+            system=SYSTEM_PROMPT,
+            tools=[
+                {
+                    "name": tool_name,
+                    "description": "Record verified structured company intelligence.",
+                    "input_schema": LLMCompanyExtraction.model_json_schema(),
+                }
+            ],
+            tool_choice={"type": "tool", "name": tool_name},
+            messages=[{"role": "user", "content": user_prompt}],
+        )
+        tool_block = next((b for b in response.content if getattr(b, "type", "") == "tool_use"), None)
+        if not tool_block or not isinstance(tool_block.input, dict):
+            raise ValueError("Anthropic response did not contain structured tool_use output.")
+
+        parsed = LLMCompanyExtraction.model_validate(tool_block.input)
+        prompt_tok = int(getattr(response.usage, "input_tokens", 0) or 0)
+        comp_tok = int(getattr(response.usage, "output_tokens", 0) or 0)
+        total_tok = prompt_tok + comp_tok
+        cost = estimate_cost_usd(self.settings.anthropic_model, prompt_tok, comp_tok)
+        verified = _verify_grounding(parsed, pages, context_bundle)
+        return verified, TokenUsage(
+            model=self.settings.anthropic_model,
+            prompt_tokens=prompt_tok,
+            completion_tokens=comp_tok,
+            total_tokens=total_tok,
+            raw_tokens_before_cleaning=raw_tokens_before,
+            tokens_after_cleaning=tokens_after,
+            estimated_cost_usd=cost,
+        )
